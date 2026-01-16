@@ -1,0 +1,50 @@
+# Default values for non-e-commerce
+replicaCount: 1
+
+image:
+  repository: skynett1000/non-e-commerce
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets:
+  - name: docker-hub-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: orgullo.skynetsecurityintegrators.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: orgullo-tls
+      hosts:
+        - orgullo.skynetsecurityintegrators.com
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# PayNow wallet address for donations
+donation:
+  walletAddress: "YOUR-PAYNOW-WALLET-ADDRESS"

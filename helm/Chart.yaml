@@ -1,0 +1,9 @@
+apiVersion: v2
+name: non-e-commerce
+description: Orgullo de Albuquerque - Hispanic Pride Static Site with Donations
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Nicolas Gutierrez
+    email: senorgutierrezx@yahoo.com

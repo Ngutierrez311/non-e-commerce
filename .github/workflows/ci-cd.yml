@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOCKER_REGISTRY: docker.io
+  DOCKER_USERNAME: skynett1000
+  IMAGE_NAME: skynett1000/non-e-commerce
+
+jobs:
+  build-and-push:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        run: |
+          echo "${{ secrets.DOCKER_PASSWORD }}" | sudo docker login docker.io -u ${{ env.DOCKER_USERNAME }} --password-stdin
+
+      - name: Build and push image
+        run: |
+          sudo docker build -t ${{ env.IMAGE_NAME }}:latest -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          sudo docker push ${{ env.IMAGE_NAME }}:latest
+          sudo docker push ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  deploy:
+    runs-on: self-hosted
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify cluster connection
+        run: |
+          kubectl cluster-info
+          kubectl get nodes
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install non-e-commerce ./helm \
+            --namespace non-e-commerce \
+            --create-namespace \
+            --set image.tag=${{ github.sha }} \
+            --wait --timeout 300s
+
+      - name: Verify deployment
+        run: |
+          kubectl get pods -n non-e-commerce
+          kubectl get svc -n non-e-commerce
+          kubectl get ingress -n non-e-commerce
